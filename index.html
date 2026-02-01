@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>A Darcy Proposal</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: "Times New Roman", serif;
+      background: white;
+      overflow: hidden;
+    }
+
+    /* INTRO */
+    .intro {
+      position: fixed;
+      inset: 0;
+      background: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      z-index: 10;
+    }
+
+    .envelope-wrapper {
+      position: relative;
+      width: 66vw;
+      max-width: 900px;
+    }
+
+    .envelope {
+      width: 100%;
+      display: block;
+    }
+
+    .intro-text {
+      position: absolute;
+      left: 50%;
+      top: 65%;
+      transform: translate(-50%, -50%);
+      font-size: 2rem;
+      color: black;
+      text-align: center;
+      animation: pulse 2s infinite;
+      pointer-events: none;
+      font-style: italic;
+    }
+
+    @keyframes pulse {
+      0%,100% { opacity: 0.7; }
+      50% { opacity: 1; }
+    }
+
+    /* MAIN CARD */
+    .card {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: #fff0f3;
+      padding: 70px;
+      border-radius: 30px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.08);
+      width: 650px;
+      text-align: center;
+      display: none;
+      z-index: 2;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      margin-top: 40px;
+    }
+
+    button {
+      padding: 12px 30px;
+      font-size: 16px;
+      border-radius: 40px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: "Times New Roman", serif;
+    }
+
+    #yesBtn {
+      background-color: #c9184a;
+      color: white;
+    }
+
+    #noBtn {
+      background-color: #cfcfcf;
+      position: relative;
+    }
+
+    /* FIREWORKS CANVAS */
+    #fireworksCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* FINAL SECTION */
+    .final-container {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      color: white;
+      text-shadow: 0 0 25px rgba(255,255,255,0.9);
+      padding-top: 80px;
+    }
+
+  </style>
+</head>
+
+<body>
+
+<div class="intro" id="intro">
+  <div class="envelope-wrapper">
+    <img src="envelope.webp" class="envelope">
+    <div class="intro-text">
+      ✨ Click to Open the Letter ✨
+    </div>
+  </div>
+</div>
+
+<div class="card" id="card">
+  <h1>
+    Khushi,<br><br>
+    <em>In vain have I struggled. It will not do.</em><br>
+    Will you be my <em>Valentine</em>? ❤️
+  </h1>
+
+  <div class="buttons">
+    <button id="yesBtn">Yes</button>
+    <button id="noBtn">No</button>
+  </div>
+</div>
+
+<canvas id="fireworksCanvas"></canvas>
+
+<audio id="bgMusic" preload="auto">
+  <source src="mashup.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+
+const intro = document.getElementById("intro");
+const card = document.getElementById("card");
+const yesBtn = document.getElementById("yesBtn");
+const noBtn = document.getElementById("noBtn");
+const music = document.getElementById("bgMusic");
+
+let size = 1;
+
+/* OPEN LETTER */
+intro.addEventListener("click", function() {
+  music.volume = 0.5;
+  music.currentTime = 0;
+  music.play();
+
+  intro.style.display = "none";
+  card.style.display = "block";
+});
+
+/* NO BUTTON MOVEMENT */
+noBtn.addEventListener("mouseenter", function() {
+  const rangeX = 400;
+  const rangeY = 250;
+
+  const randomX = (Math.random() - 0.5) * rangeX;
+  const randomY = (Math.random() - 0.5) * rangeY;
+
+  noBtn.style.transform = `translate(${randomX}px, ${randomY}px)`;
+
+  size += 0.2;
+  yesBtn.style.transform = `scale(${size})`;
+});
+
+/* YES CLICKED */
+yesBtn.addEventListener("click", function() {
+
+  // Remove centered panel completely
+  card.style.position = "relative";
+  card.style.top = "auto";
+  card.style.left = "auto";
+  card.style.transform = "none";
+  card.style.width = "100%";
+  card.style.background = "transparent";
+  card.style.boxShadow = "none";
+  card.style.padding = "0";
+
+  document.body.style.background = "black";
+
+  music.pause();
+  music.currentTime = 335;
+  music.volume = 0;
+  music.play();
+
+  let fadeIn = setInterval(() => {
+    if (music.volume < 0.9) {
+      music.volume += 0.05;
+    } else {
+      clearInterval(fadeIn);
+    }
+  }, 100);
+
+card.innerHTML = `
+  <div class="final-container">
+    <p style="font-style:italic; font-size:1.7rem; margin-bottom:50px;">
+      You have bewitched me, body and soul, my dear.
+    </p>
+
+    <video autoplay loop playsinline
+           style="width:80%; max-width:1000px; border-radius:18px;
+                  box-shadow:0 25px 80px rgba(0,0,0,0.8);">
+      <source src="darcy.mp4" type="video/mp4">
+    </video>
+  </div>
+`;
+
+  startFireworks();
+});
+
+/* CINEMATIC FIREWORKS */
+function startFireworks() {
+
+  const canvas = document.getElementById("fireworksCanvas");
+  const ctx = canvas.getContext("2d");
+
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const particles = [];
+  const colors = ["#ff4d6d", "#ff758f", "#ffd166", "#ffffff"];
+
+  function createBurst() {
+    const x = Math.random() * canvas.width;
+    const y = Math.random() * canvas.height * 0.75;
+
+    for (let i = 0; i < 850; i++) {
+      const angle = Math.random() * 2 * Math.PI;
+      const speed = Math.random() * 5 + 2;
+
+      particles.push({
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        life: 130,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      });
+    }
+  }
+
+  function animate() {
+    ctx.fillStyle = "rgba(0,0,0,0.15)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.03;
+      p.life--;
+
+      ctx.fillStyle = p.color;
+      ctx.fillRect(p.x, p.y, 2, 2);
+
+      if (p.life <= 0) {
+        particles.splice(i, 1);
+      }
+    }
+
+    requestAnimationFrame(animate);
+  }
+
+  animate();
+
+  setInterval(() => {
+    createBurst();
+    setTimeout(createBurst, 350);
+  }, 1700);
+}
+
+</script>
+
+</body>
+</html>
